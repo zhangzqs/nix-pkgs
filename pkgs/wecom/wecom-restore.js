@@ -1,5 +1,22 @@
+let notifyWatcherRequested = false;
+
+function startNotifyWatcher() {
+    if (notifyWatcherRequested) {
+        return;
+    }
+    notifyWatcherRequested = true;
+    callDBus("org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+             "org.freedesktop.systemd1.Manager", "StartUnit", "wecom-notify.service", "replace");
+}
+
 function watchWeCom(window) {
-    if (window.resourceClass.toString() !== "wxwork.exe" || !window.normalWindow) {
+    if (window.resourceClass.toString() !== "wxwork.exe") {
+        return;
+    }
+
+    startNotifyWatcher();
+
+    if (!window.normalWindow) {
         return;
     }
 

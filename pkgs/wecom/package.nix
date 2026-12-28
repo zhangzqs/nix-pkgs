@@ -28,6 +28,7 @@
   krb5,
   libgphoto2,
   libglvnd,
+  libnotify,
   libpcap,
   libpulseaudio,
   libusb1,
@@ -106,9 +107,11 @@ stdenv.mkDerivation (finalAttrs: {
     gst_all_1.gstreamer
     krb5
     libgphoto2
+    libnotify
     libpcap
     libpulseaudio
     libusb1
+    libx11
     libxcb
     libxext
     libxkbcommon
@@ -137,6 +140,9 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preInstall
 
     mkdir -p "$out/bin"
+    "$CC" -O2 -Wall -Wextra -Werror \
+      -DNOTIFY_SEND="\"${lib.getExe' libnotify "notify-send"}\"" \
+      -o "$out/bin/wecom-notify-watcher" ${./wecom-notify-watcher.c} -lX11
     mv opt usr/share "$out/"
     app="$out/${appDir}"
     scripts="$app/template/wecom-compat/scripts"
@@ -231,11 +237,24 @@ stdenv.mkDerivation (finalAttrs: {
     ExecStart=$out/bin/wecom
     EOF
 
+    cat > "$out/share/systemd/user/wecom-notify.service" <<EOF
+    [Unit]
+    Description=Notify about new WeCom messages
+
+    [Service]
+    Type=simple
+    ExecStart=$out/bin/wecom-notify-watcher
+    Restart=on-failure
+    RestartSec=1
+    EOF
+
     runHook postInstall
   '';
 
   postFixup = ''
     autoPatchelf -- "$out"
+    # autoPatchelf 会优先匹配 WeCom 自带的 Wine libX11，这里固定使用 nixpkgs 的库。
+    patchelf --set-rpath '${lib.getLib libx11}/lib' "$out/bin/wecom-notify-watcher"
 
     # Adding a runpath to the Wine executable exceeds the preloader's ELF header limit.
     wineLib="$out/${appDir}/wine/lib"
