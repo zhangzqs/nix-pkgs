@@ -1,0 +1,75 @@
+--- a/core/server/config.go
++++ b/core/server/config.go
+@@ -316,6 +316,7 @@
+ 
+ 	AuthID      string
+ 	ConnID      uint32
++	SourceIP    string
+ 	InitialTime time.Time
+ 
+ 	ReqAddr       utils.Atomic[string]
+--- a/core/server/server.go
++++ b/core/server/server.go
+@@ -6,6 +6,7 @@
+ 	"crypto/tls"
+ 	"errors"
+ 	"math/rand"
++	"net"
+ 	"net/http"
+ 	"sync"
+ 	"time"
+@@ -278,6 +279,7 @@
+ 		streamStats.State.Store(StreamStateClosed)
+ 	}()
+ 	if trafficLogger != nil {
++		streamStats.SourceIP, _, _ = net.SplitHostPort(h.conn.RemoteAddr().String())
+ 		trafficLogger.TraceStream(stream, streamStats)
+ 		defer trafficLogger.UntraceStream(stream)
+ 	}
+--- a/extras/trafficlogger/http.go
++++ b/extras/trafficlogger/http.go
+@@ -169,6 +169,7 @@
+ 	Connection uint32 `json:"connection"`
+ 	Stream     uint64 `json:"stream"`
+ 
++	SourceIP      string `json:"source_ip,omitempty"`
+ 	ReqAddr       string `json:"req_addr"`
+ 	HookedReqAddr string `json:"hooked_req_addr"`
+ 
+@@ -188,6 +189,7 @@
+ 	e.Auth = s.AuthID
+ 	e.Connection = s.ConnID
+ 	e.Stream = uint64(stream.StreamID())
++	e.SourceIP = s.SourceIP
+ 	e.ReqAddr = s.ReqAddr.Load()
+ 	e.HookedReqAddr = s.HookedReqAddr.Load()
+ 	e.Tx = s.Tx.Load()
+@@ -198,8 +200,8 @@
+ 	e.LastActiveAt = e.lastActiveTime.Format(time.RFC3339Nano)
+ }
+ 
+-func formatDumpStreamLine(state, auth, connection, stream, reqAddr, hookedReqAddr, tx, rx, lifetime, lastActive string) string {
+-	return fmt.Sprintf("%-8s %-12s %12s %8s %12s %12s %12s %12s %-16s %s", state, auth, connection, stream, tx, rx, lifetime, lastActive, reqAddr, hookedReqAddr)
++func formatDumpStreamLine(state, auth, connection, stream, reqAddr, hookedReqAddr, tx, rx, lifetime, lastActive, sourceIP string) string {
++	return fmt.Sprintf("%-8s %-12s %12s %8s %12s %12s %12s %12s %-16s %-16s %s", state, auth, connection, stream, tx, rx, lifetime, lastActive, reqAddr, hookedReqAddr, sourceIP)
+ }
+ 
+ func (e *dumpStreamEntry) String() string {
+@@ -229,7 +231,7 @@
+ 		lastActive = lastActive.Round(time.Second)
+ 	}
+ 
+-	return formatDumpStreamLine(stateText, e.Auth, connectionText, streamText, reqAddrText, hookedReqAddrText, txText, rxText, lifetime.String(), lastActive.String())
++	return formatDumpStreamLine(stateText, e.Auth, connectionText, streamText, reqAddrText, hookedReqAddrText, txText, rxText, lifetime.String(), lastActive.String(), cmp.Or(e.SourceIP, "-"))
+ }
+ 
+ func (s *trafficStatsServerImpl) getDumpStreams(w http.ResponseWriter, r *http.Request) {
+@@ -264,7 +266,7 @@
+ 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+ 
+ 		// Print table header
+-		_, _ = fmt.Fprintln(w, formatDumpStreamLine("State", "Auth", "Connection", "Stream", "Req-Addr", "Hooked-Req-Addr", "TX-Bytes", "RX-Bytes", "Lifetime", "Last-Active"))
++		_, _ = fmt.Fprintln(w, formatDumpStreamLine("State", "Auth", "Connection", "Stream", "Req-Addr", "Hooked-Req-Addr", "TX-Bytes", "RX-Bytes", "Lifetime", "Last-Active", "Source-IP"))
+ 		for _, entry := range entries {
+ 			_, _ = fmt.Fprintln(w, entry.String())
+ 		}

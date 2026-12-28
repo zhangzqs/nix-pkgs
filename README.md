@@ -6,12 +6,29 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 
 | 包 | 说明 |
 | --- | --- |
+| `agent-desktop` | [agent-desktop](https://github.com/vercel-labs/agent-desktop) 官方 Linux 二进制 |
+| `baidunetdisk` | 百度网盘 Linux 客户端（Deb 重打包） |
+| `claude-desktop` | Claude Desktop Linux 客户端（Deb 重打包） |
+| `deepseek-harness-desktop` | DeepSeek Harness 桌面端社区 Linux 构建 |
+| `herdr-app` | [herdr](https://herdr.dev) 桌面应用 |
+| `hysteria-server` | Hysteria 服务端（应用 `source-ip` 补丁） |
+| `kodo-browser` | 七牛 Kodo Browser 图形客户端 |
 | `mihomo-bin` | [mihomo](https://github.com/MetaCubeX/mihomo) 官方静态二进制 |
+| `nixd` | nixd 语言服务器（应用补丁） |
 | `qqmusic` | 腾讯 QQ 音乐 Linux 客户端（Deb 重打包） |
+| `qshell` | 七牛云 `qshell` 命令行工具 |
+| `qwenwork` | 通义千问 QwenWork 桌面客户端（Deb 重打包） |
+| `snd-hda-macbookpro` | MacBook Cirrus Logic CS8409 声卡内核模块 |
+| `snipaste` | Snipaste 截图工具（修复 Snipper 窗口管理） |
+| `tailscale` | Tailscale（应用默认路由前缀补丁） |
+| `terraform-bin` | HashiCorp Terraform 官方二进制 |
+| `virtctl` | KubeVirt `virtctl` 官方二进制 |
+| `wechat` | 微信 Linux 客户端（Deb 重打包） |
 | `wecom` | 企业微信 Linux 客户端（含 combase 补丁） |
+| `wemeet` | 腾讯会议 Linux 客户端（字体修复） |
 | `workbuddy` | 腾讯 WorkBuddy Linux 客户端（Deb 重打包） |
 
-各包遵循其上游许可证；`qqmusic`、`wecom`、`workbuddy` 为非自由软件（`unfree`），使用时需开启 `nixpkgs.config.allowUnfree`。
+各包遵循其上游许可证；标注为非自由软件（`unfree`）的包需开启 `nixpkgs.config.allowUnfree`。
 
 ## 使用
 

@@ -1,0 +1,210 @@
+diff --git a/lib/Controller/AST.cpp b/lib/Controller/AST.cpp
+index baf0937..454a563 100644
+--- a/lib/Controller/AST.cpp
++++ b/lib/Controller/AST.cpp
+@@ -49,6 +49,7 @@ void getValueAttrPath(const nixf::Node &N, const nixf::ParentMapAnalysis &PM,
+   if (PM.isRoot(N))
+     return;
+ 
++  const nixf::Node *Value = &N;
+   const nixf::Node *Up = PM.query(N);
+   if (!Up)
+     return;
+@@ -58,6 +59,19 @@ void getValueAttrPath(const nixf::Node &N, const nixf::ParentMapAnalysis &PM,
+   if (!Up)
+     return;
+ 
++  // List elements do not have an attribute name of their own. Associate them
++  // with the binding whose value is the enclosing list, so paths like
++  // `panels = [ { location = ...; } ]` resolve to programs.plasma.panels.
++  while (Up->kind() == Node::NK_ExprList) {
++    Value = Up;
++    const nixf::Node *Parent = PM.query(*Up);
++    if (!Parent)
++      return;
++    Up = PM.upExpr(*Parent);
++    if (!Up)
++      return;
++  }
++
+   // Only attrs can "nest something"
+   if (Up->kind() != Node::NK_ExprAttrs)
+     return;
+@@ -76,7 +90,7 @@ void getValueAttrPath(const nixf::Node &N, const nixf::ParentMapAnalysis &PM,
+       continue;
+     assert(Attr->kind() == Node::NK_Binding);
+     const auto &Binding = static_cast<const nixf::Binding &>(*Attr);
+-    if (Binding.value().get() == &N) {
++    if (Binding.value().get() == Value) {
+       getSelectAttrPath(*Binding.path().names().back(), PM, Path);
+       return;
+     }
+diff --git a/lib/Eval/AttrSetProvider.cpp b/lib/Eval/AttrSetProvider.cpp
+index 5a51a84..56c225d 100644
+--- a/lib/Eval/AttrSetProvider.cpp
++++ b/lib/Eval/AttrSetProvider.cpp
+@@ -257,6 +257,131 @@ std::optional<ValueDescription> describeValue(nix::EvalState &State,
+   return std::nullopt;
+ }
+ 
++/// \brief Invoke a submodule/attrTag type's getSubOptions with an empty prefix.
++nix::Value getTypeSubOptions(nix::EvalState &State, nix::Value &Type) {
++  nix::Value &GetSubOptions =
++      nixt::selectAttr(State, Type, State.symbols.create("getSubOptions"));
++  auto List = State.buildList(0);
++  auto EmptyList = State.allocValue();
++  EmptyList->mkList(List);
++  nix::Value Result;
++  State.callFunction(GetSubOptions, *EmptyList, Result, nix::noPos);
++  State.forceValue(Result, nix::noPos);
++  return Result;
++}
++
++nix::Value *selectNestedType(nix::EvalState &State, nix::Value &Type,
++                             std::string_view Field) {
++  try {
++    nix::Value &NestedTypes = nixt::selectAttr(
++        State, Type, State.symbols.create("nestedTypes"));
++    return &nixt::selectAttr(State, NestedTypes, State.symbols.create(Field));
++  } catch (const std::exception &) {
++    return nullptr;
++  }
++}
++
++nix::Value selectOptionPath(nix::EvalState &State, nix::Value V,
++                            const std::vector<nix::Symbol> &Path, size_t Index);
++
++nix::Value selectTypeOptionPath(nix::EvalState &State, nix::Value &Type,
++                                const std::vector<nix::Symbol> &Path,
++                                size_t Index) {
++  auto Name = nixt::getFieldString(State, Type, "name");
++  if (!Name) {
++    throw nix::AttrPathNotFound("option type has no name");
++  }
++
++  if (*Name == "submodule" || *Name == "attrTag") {
++    nix::Value Options = getTypeSubOptions(State, Type);
++    if (Index >= Path.size()) {
++      return Options;
++    }
++    nix::Value &Nested = nixt::selectAttr(State, Options, Path[Index]);
++    return selectOptionPath(State, Nested, Path, Index + 1);
++  }
++
++  if (*Name == "listOf" || *Name == "nullOr") {
++    if (nix::Value *ElemType = selectNestedType(State, Type, "elemType")) {
++      return selectTypeOptionPath(State, *ElemType, Path, Index);
++    }
++    throw nix::AttrPathNotFound("option type has no element type");
++  }
++
++  if (*Name == "attrsOf" || *Name == "lazyAttrsOf") {
++    nix::Value *ElemType = selectNestedType(State, Type, "elemType");
++    if (!ElemType) {
++      throw nix::AttrPathNotFound("option type has no element type");
++    }
++    // The current path component is an arbitrary attribute name.
++    return selectTypeOptionPath(State, *ElemType, Path,
++                                Index < Path.size() ? Index + 1 : Index);
++  }
++
++  if (*Name == "either") {
++    if (nix::Value *Left = selectNestedType(State, Type, "left")) {
++      try {
++        return selectTypeOptionPath(State, *Left, Path, Index);
++      } catch (const std::exception &) {
++      }
++    }
++    if (nix::Value *Right = selectNestedType(State, Type, "right")) {
++      return selectTypeOptionPath(State, *Right, Path, Index);
++    }
++    throw nix::AttrPathNotFound("either type has no matching branch");
++  }
++
++  throw nix::AttrPathNotFound("option type has no sub-options");
++}
++
++nix::Value selectOptionPath(nix::EvalState &State, nix::Value V,
++                            const std::vector<nix::Symbol> &Path,
++                            size_t Index) {
++  State.forceValue(V, nix::noPos);
++
++  if (nixt::isOption(State, V)) {
++    if (Index >= Path.size()) {
++      return V;
++    }
++    nix::Value &Type = nixt::selectAttr(State, V, nix::EvalState::s.type);
++    return selectTypeOptionPath(State, Type, Path, Index);
++  }
++
++  if (Index >= Path.size()) {
++    return V;
++  }
++  nix::Value &Nested = nixt::selectAttr(State, V, Path[Index]);
++  return selectOptionPath(State, Nested, Path, Index + 1);
++}
++
++std::optional<nix::Value> tryTypeSubOptions(nix::EvalState &State,
++                                            nix::Value &Type) {
++  auto Name = nixt::getFieldString(State, Type, "name");
++  if (!Name) {
++    return std::nullopt;
++  }
++  if (*Name == "submodule" || *Name == "attrTag") {
++    return getTypeSubOptions(State, Type);
++  }
++  if (*Name == "listOf" || *Name == "nullOr" || *Name == "attrsOf" ||
++      *Name == "lazyAttrsOf") {
++    if (nix::Value *ElemType = selectNestedType(State, Type, "elemType")) {
++      return tryTypeSubOptions(State, *ElemType);
++    }
++  }
++  if (*Name == "either") {
++    if (nix::Value *Left = selectNestedType(State, Type, "left")) {
++      if (auto Result = tryTypeSubOptions(State, *Left)) {
++        return Result;
++      }
++    }
++    if (nix::Value *Right = selectNestedType(State, Type, "right")) {
++      return tryTypeSubOptions(State, *Right);
++    }
++  }
++  return std::nullopt;
++}
++
+ } // namespace
+ 
+ AttrSetProvider::AttrSetProvider(std::unique_ptr<InboundPort> In,
+@@ -346,8 +471,8 @@ void AttrSetProvider::onOptionInfo(
+       return;
+     }
+ 
+-    nix::Value Option = nixt::selectOptions(
+-        state(), Nixpkgs, nixt::toSymbols(state().symbols, AttrPath));
++    auto Symbols = nixt::toSymbols(state().symbols, AttrPath);
++    nix::Value Option = selectOptionPath(state(), Nixpkgs, Symbols, 0);
+ 
+     OptionInfoResponse R;
+ 
+@@ -368,11 +493,19 @@ void AttrSetProvider::onOptionComplete(
+     const AttrPathCompleteParams &Params,
+     lspserver::Callback<OptionCompleteResponse> Reply) {
+   try {
+-    nix::Value Scope = nixt::selectOptions(
+-        state(), Nixpkgs, nixt::toSymbols(state().symbols, Params.Scope));
++    auto Symbols = nixt::toSymbols(state().symbols, Params.Scope);
++    nix::Value Scope = selectOptionPath(state(), Nixpkgs, Symbols, 0);
+ 
+     state().forceValue(Scope, nix::noPos);
+ 
++    if (nixt::isOption(state(), Scope)) {
++      nix::Value &Type = nixt::selectAttr(state(), Scope, nix::EvalState::s.type);
++      if (auto SubOptions = tryTypeSubOptions(state(), Type)) {
++        Scope = *SubOptions;
++        state().forceValue(Scope, nix::noPos);
++      }
++    }
++
+     if (Scope.type() != nix::ValueType::nAttrs) {
+       Reply(error("scope is not an attrset"));
+       return;

@@ -1,0 +1,13 @@
+--- a/wgengine/netstack/netstack.go
++++ b/wgengine/netstack/netstack.go
+@@ -833,6 +833,10 @@
+ 			ns.logf("netstack: [unexpected] skipping invalid IP (%v/%v)", p.Addr(), p.Bits())
+ 			continue
+ 		}
++		if p.Bits() == 0 {
++			ns.logf("[v2] netstack: skipping /0 default-route prefix %v from NIC", p)
++			continue
++		}
+ 		tcpAddr := tcpip.ProtocolAddress{
+ 			AddressWithPrefix: ipPrefixToAddressWithPrefix(p),
+ 		}

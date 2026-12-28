@@ -1,0 +1,21 @@
+--- a/lib/Controller/Definition.cpp
++++ b/lib/Controller/Definition.cpp
+@@ -389,3 +389,8 @@
+       const auto &PM = *TU->parentMap();
+       const auto &N = *CheckDefault(AST->descend({Pos, Pos}));
+-      const auto &UpExpr = *CheckDefault(PM.upExpr(N));
++      const auto &Expr = *CheckDefault(PM.upExpr(N));
++      const Node *Parent =
++          Expr.kind() == Node::NK_ExprString ? PM.query(Expr) : nullptr;
++      const auto &UpExpr = Parent && Parent->kind() == Node::NK_AttrName
++                               ? *CheckDefault(PM.upExpr(*Parent))
++                               : Expr;
+@@ -413,7 +418,6 @@
+       }
+       default:
+-        break;
++        return Locations{};
+       }
+-      return error("unknown node type for definition");
+     }()));
+   };
