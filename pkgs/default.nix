@@ -8,6 +8,7 @@ final: _prev: {
   kodo-browser = final.callPackage ./kodo-browser/package.nix { };
   mihomo-bin = final.callPackage ./mihomo-bin/package.nix { };
   nixd = final.callPackage ./nixd/package.nix { inherit (_prev) nixd; };
+  orca-ide = final.callPackage ./orca-ide/package.nix { };
   qqmusic = final.callPackage ./qqmusic/package.nix { };
   qshell = final.callPackage ./qshell/package.nix { };
   qwenwork = final.callPackage ./qwenwork/package.nix { };

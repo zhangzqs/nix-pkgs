@@ -15,6 +15,7 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 | `kodo-browser` | 七牛 Kodo Browser 图形客户端 |
 | `mihomo-bin` | [mihomo](https://github.com/MetaCubeX/mihomo) 官方静态二进制 |
 | `nixd` | nixd 语言服务器（应用补丁） |
+| `orca-ide` | Stably AI Orca 编程 Agent IDE（Deb 重打包） |
 | `qqmusic` | 腾讯 QQ 音乐 Linux 客户端（Deb 重打包） |
 | `qshell` | 七牛云 `qshell` 命令行工具 |
 | `qwenwork` | 通义千问 QwenWork 桌面客户端（Deb 重打包） |
