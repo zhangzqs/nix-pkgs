@@ -1,0 +1,153 @@
+{
+  lib,
+  stdenv,
+  fetchurl,
+  dpkg,
+  autoPatchelfHook,
+  makeWrapper,
+  alsa-lib,
+  atk,
+  at-spi2-atk,
+  at-spi2-core,
+  cairo,
+  cups,
+  dbus,
+  expat,
+  fontconfig,
+  freetype,
+  gdk-pixbuf,
+  glib,
+  gtk3,
+  krb5,
+  libx11,
+  libxcomposite,
+  libxdamage,
+  libxext,
+  libxfixes,
+  libxrandr,
+  libxscrnsaver,
+  libxtst,
+  libdrm,
+  libffi,
+  libgbm,
+  libnotify,
+  libsecret,
+  libuuid,
+  libxcb,
+  libxkbcommon,
+  mesa,
+  nspr,
+  nss,
+  openssl,
+  pango,
+  systemdLibs,
+  xdg-utils,
+  zlib,
+}:
+
+stdenv.mkDerivation (finalAttrs: {
+  pname = "workbuddy";
+  version = "5.11.8.45417984-2cb2a2cb";
+
+  src = fetchurl {
+    url = "https://download.codebuddy.cn/workbuddy/saas/linux-x64-deb/WorkBuddy-linux-x64-deb-${finalAttrs.version}.deb";
+    hash = "sha256-kW0ajgjzOwtjdtb+mdMP4+FbpoCgP36+UCN+6NdXaiI=";
+  };
+
+  nativeBuildInputs = [
+    dpkg
+    autoPatchelfHook
+    makeWrapper
+  ];
+
+  buildInputs = [
+    alsa-lib
+    atk
+    at-spi2-atk
+    at-spi2-core
+    cairo
+    cups
+    dbus
+    expat
+    fontconfig
+    freetype
+    gdk-pixbuf
+    glib
+    gtk3
+    krb5
+    libx11
+    libxcomposite
+    libxdamage
+    libxext
+    libxfixes
+    libxrandr
+    libxscrnsaver
+    libxtst
+    libdrm
+    libffi
+    libgbm
+    libnotify
+    libsecret
+    libuuid
+    libxcb
+    libxkbcommon
+    mesa
+    nspr
+    nss
+    openssl
+    pango
+    systemdLibs
+    zlib
+    stdenv.cc.cc.lib
+  ];
+
+  dontConfigure = true;
+  dontBuild = true;
+
+  autoPatchelfIgnoreMissingDeps = [
+    "libc++.so.9.0"
+    "libc++abi.so.6.0"
+    "libpthread.so.26.1"
+    "libm.so.10.1"
+    "libc.musl-x86_64.so.1"
+  ];
+
+  unpackPhase = ''
+    runHook preUnpack
+    dpkg-deb -x $src .
+    runHook postUnpack
+  '';
+
+  installPhase = ''
+    runHook preInstall
+
+    mkdir -p $out/opt $out/bin
+    cp -r opt/WorkBuddy $out/opt/WorkBuddy
+
+    makeWrapper ${lib.placeholder "out"}/opt/WorkBuddy/workbuddy $out/bin/workbuddy \
+      --set NODE_ENV production \
+      --prefix LD_LIBRARY_PATH : "${lib.placeholder "out"}/opt/WorkBuddy" \
+      --prefix PATH : "${lib.makeBinPath [ xdg-utils ]}" \
+      --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations --enable-wayland-ime=true}}"
+
+    mkdir -p $out/share/applications
+    install -Dm644 usr/share/applications/workbuddy.desktop $out/share/applications/workbuddy.desktop
+    substituteInPlace $out/share/applications/workbuddy.desktop \
+      --replace-fail "/opt/WorkBuddy/workbuddy" "${lib.placeholder "out"}/bin/workbuddy"
+
+    cp -r usr/share/icons $out/share/icons
+
+    runHook postInstall
+  '';
+
+  meta = {
+    description = "Tencent WorkBuddy desktop client, official Linux build (腾讯 WorkBuddy Linux 桌面端)";
+    homepage = "https://copilot.tencent.com/work/";
+    downloadPage = "https://www.workbuddy.cn/app";
+    license = lib.licenses.unfree;
+    mainProgram = "workbuddy";
+    platforms = [ "x86_64-linux" ];
+    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+    maintainers = with lib.maintainers; [ MCSeekeri ];
+  };
+})

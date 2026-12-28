@@ -1,0 +1,18 @@
+diff --git a/dlls/combase/rpc.c b/dlls/combase/rpc.c
+--- a/dlls/combase/rpc.c
++++ b/dlls/combase/rpc.c
+@@ -1385,9 +1385,8 @@ static HRESULT WINAPI ClientRpcChannelBuffer_SendReceive(LPRPCCHANNELBUFFER ifac
+     /* This situation should be impossible in multi-threaded apartments,
+-     * because the calling thread isn't re-enterable.
+-     * Note: doing a COM call during the processing of a sent message is
+-     * only disallowed if a client call is already being waited for
+-     * completion */
++     * because the calling thread isn't re-enterable. An unreplied synchronous
++     * SendMessage blocks its sender, so reject outgoing COM calls even when
++     * the receiving thread has no COM call pending. */
+     if (!apt->multi_threaded &&
+-        tlsdata->pending_call_count_client &&
+-        InSendMessage())
++        ((InSendMessageEx(NULL) & (ISMEX_SEND | ISMEX_REPLIED)) == ISMEX_SEND ||
++         (tlsdata->pending_call_count_client && InSendMessage())))
+     {
