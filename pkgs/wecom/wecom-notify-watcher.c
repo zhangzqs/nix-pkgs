@@ -3,6 +3,7 @@
  * _NET_WM_STATE_DEMANDS_ATTENTION 的 X11 ClientMessage。KWin 只在状态变化时发出
  * demandsAttentionChanged，未读状态持续期间会漏掉后续消息，所以这里直接监听
  * ClientMessage，并把企业微信主窗口的事件转发为桌面通知。
+ * 背景：https://github.com/pujx233/wecom-linux/issues/14
  */
 #define _POSIX_C_SOURCE 200809L
 

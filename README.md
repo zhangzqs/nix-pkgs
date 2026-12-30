@@ -26,7 +26,7 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 | `terraform-bin` | HashiCorp Terraform 官方二进制 |
 | `virtctl` | KubeVirt `virtctl` 官方二进制 |
 | `wechat` | 微信 Linux 客户端（Deb 重打包） |
-| `wecom` | 企业微信 Linux 客户端（含 combase 补丁） |
+| `wecom` | 企业微信 Linux 客户端（含桌面通知桥接） |
 | `wemeet` | 腾讯会议 Linux 客户端（字体修复） |
 | `workbuddy` | 腾讯 WorkBuddy Linux 客户端（Deb 重打包） |
 

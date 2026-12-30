@@ -138,6 +138,9 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preInstall
 
     mkdir -p "$out/bin"
+    # 企业微信通过 FlashWindowEx 提醒新消息，Wine 转为 X11 ClientMessage 后
+    # KWin 不会弹出 Plasma 通知；watcher 监听该事件并调用 notify-send。
+    # https://github.com/pujx233/wecom-linux/issues/14
     "$CC" -O2 -Wall -Wextra -Werror \
       -DNOTIFY_SEND="\"${lib.getExe' libnotify "notify-send"}\"" \
       -o "$out/bin/wecom-notify-watcher" ${./wecom-notify-watcher.c} -lX11
@@ -145,6 +148,7 @@ stdenv.mkDerivation (finalAttrs: {
     app="$out/${appDir}"
     scripts="$app/template/wecom-compat/scripts"
 
+    # store 里的 template 是只读的，复制出的 Wine prefix 需要可写并去掉只读 mode。
     substituteInPlace "$app/start.sh" \
       --replace-fail '#!/usr/bin/env bash' '#!${lib.getExe bash}' \
       --replace-fail '"$root/template/." "$temporary/prefix"' \
@@ -162,6 +166,7 @@ stdenv.mkDerivation (finalAttrs: {
     EOF
     )"
 
+    # 模板脚本里写死的系统工具和库路径统一替换为 Nix store 路径。
     substituteInPlace "$app/launch.sh" \
       --replace-fail '/usr/libexec/ibus-x11' '${ibus}/libexec/ibus-x11'
     substituteInPlace "$scripts/ibus-xim.py" \
@@ -176,6 +181,7 @@ stdenv.mkDerivation (finalAttrs: {
     # Debian uses a different SONAME for libpcap 1.x.
     patchelf --replace-needed libpcap.so.0.8 libpcap.so.1 "$app/wine/lib/wine/x86_64-unix/wpcap.so"
 
+    # SDL_NO_SIGNAL_HANDLERS 避免 SDL 覆盖 Wine 安装的信号处理器。
     makeWrapper "$app/start.sh" "$out/bin/wecom" \
       --prefix PATH : "${
         lib.makeBinPath [
@@ -205,6 +211,9 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail 'Exec=/${appDir}/start.sh' "Exec=$out/bin/wecom" \
       --replace-fail 'Icon=com.qq.wecom.spark' "Icon=$out/share/icons/hicolor/scalable/apps/com.qq.wecom.spark.svg"
 
+    # KWin 脚本检测到 WeCom 窗口时启动通知 watcher，并隐藏 1x1 辅助窗口。
+    # 窗口管理背景见 https://github.com/pujx233/wecom-linux/issues/36；
+    # skipTaskbar 规避逻辑尚未在上游方案中验证。
     scriptDir="$out/share/kwin/scripts/wecom-restore"
     install -Dm644 ${./wecom-restore.js} "$scriptDir/contents/code/main.js"
     cat > "$scriptDir/metadata.json" <<'EOF'
@@ -219,6 +228,7 @@ stdenv.mkDerivation (finalAttrs: {
     }}
     EOF
 
+    # 由上面的 KWin 脚本按需启动，避免常驻 watcher。
     install -d "$out/share/systemd/user"
     cat > "$out/share/systemd/user/wecom-notify.service" <<EOF
     [Unit]

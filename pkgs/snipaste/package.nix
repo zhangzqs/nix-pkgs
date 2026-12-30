@@ -18,7 +18,8 @@ let
 
   # checkrt/exec.so 在 execve 包装中调用 dlsym/malloc 等非 async-signal-safe 函数，
   # Snipaste 通过 QProcess 启动 wlhelper 时子进程可能死锁，导致剪贴板服务未注册。
-  # 因此解包时移除对 exec.so 的 LD_PRELOAD 注入（Snipaste/feedback#3825）。
+  # 因此解包时移除对 exec.so 的 LD_PRELOAD 注入。
+  # https://github.com/Snipaste/feedback/issues/3825
   contents = appimageTools.extract {
     inherit pname version src;
     postExtract = ''

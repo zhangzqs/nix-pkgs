@@ -1,3 +1,8 @@
+/*
+ * KWin 脚本：检测到 WeCom 窗口时启动通知 watcher，并隐藏 1x1 辅助窗口。
+ * 桌面通知背景见 https://github.com/pujx233/wecom-linux/issues/14；
+ * 窗口管理背景见 https://github.com/pujx233/wecom-linux/issues/36。
+ */
 let notifyWatcherRequested = false;
 
 function startNotifyWatcher() {

@@ -8,6 +8,9 @@
   xz,
 }:
 let
+  # Linux 7.3 将 codec->jacktbl 从 snd_array 改为链表，旧驱动无法编译。
+  # https://github.com/davidjo/snd_hda_macbookpro/issues/241
+  # https://github.com/davidjo/snd_hda_macbookpro/pull/256
   kernelPatch = writeText "kernel-7.3-jacktbl.patch" (builtins.readFile ./kernel-7.3-jacktbl.patch);
 in
 kernel.stdenv.mkDerivation {
