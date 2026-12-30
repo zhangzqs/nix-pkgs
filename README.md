@@ -8,9 +8,9 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 | --- | --- |
 | `agent-desktop` | [agent-desktop](https://github.com/vercel-labs/agent-desktop) 官方 Linux 二进制 |
 | `baidunetdisk` | 百度网盘 Linux 客户端（Deb 重打包） |
+| `chatgpt` | ChatGPT 桌面端（启用 Wayland 原生输入法） |
 | `claude-desktop` | Claude Desktop Linux 客户端（Deb 重打包） |
 | `deepseek-harness-desktop` | DeepSeek Harness 桌面端社区 Linux 构建 |
-| `fcitx5` | Fcitx 5 输入法（修复 XIM 组合期字母泄漏） |
 | `herdr-app` | [herdr](https://herdr.dev) 桌面应用 |
 | `hysteria-server` | Hysteria 服务端（应用 `source-ip` 补丁） |
 | `kodo-browser` | 七牛 Kodo Browser 图形客户端 |
