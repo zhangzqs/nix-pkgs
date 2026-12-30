@@ -1,6 +1,5 @@
 {
   lib,
-  callPackage,
   stdenv,
   fetchurl,
   dpkg,
@@ -57,7 +56,6 @@
 }:
 let
   appDir = "opt/apps/com.qq.wecom.spark/files";
-  combase = callPackage ./combase.nix { };
   python = python3.withPackages (ps: [ ps.pygobject3 ]);
   wineDlopenPath = lib.makeLibraryPath [
     cups
@@ -147,12 +145,6 @@ stdenv.mkDerivation (finalAttrs: {
     app="$out/${appDir}"
     scripts="$app/template/wecom-compat/scripts"
 
-    # https://github.com/pujx233/wecom-linux/issues/29
-    install -m644 ${combase}/i386-windows/combase.dll "$app/wine/lib/wine/i386-windows/combase.dll"
-    install -m644 ${combase}/x86_64-windows/combase.dll "$app/wine/lib/wine/x86_64-windows/combase.dll"
-    install -m644 ${combase}/i386-windows/combase.dll "$app/template/drive_c/windows/syswow64/combase.dll"
-    install -m644 ${combase}/x86_64-windows/combase.dll "$app/template/drive_c/windows/system32/combase.dll"
-
     substituteInPlace "$app/start.sh" \
       --replace-fail '#!/usr/bin/env bash' '#!${lib.getExe bash}' \
       --replace-fail '"$root/template/." "$temporary/prefix"' \
@@ -228,15 +220,6 @@ stdenv.mkDerivation (finalAttrs: {
     EOF
 
     install -d "$out/share/systemd/user"
-    cat > "$out/share/systemd/user/wecom-restore.service" <<EOF
-    [Unit]
-    Description=Restore the WeCom window
-
-    [Service]
-    Type=oneshot
-    ExecStart=$out/bin/wecom
-    EOF
-
     cat > "$out/share/systemd/user/wecom-notify.service" <<EOF
     [Unit]
     Description=Notify about new WeCom messages
