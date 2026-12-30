@@ -37,12 +37,12 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "qwenwork";
-  version = "2.5.0-26121701";
+  version = "2.9.0-26122501";
 
   src = fetchurl {
     name = "qwenworkcn-${finalAttrs.version}-linux-amd64.deb";
     url = "https://assets.qwenwork.cn/release/latest/qwenworkcn-linux-amd64.deb?version=${finalAttrs.version}";
-    hash = "sha256-eX0yabl8cGWdCQZIDwdw5cpLFwC3F/fEUphWTIwTDGk=";
+    hash = "sha256-4jdQxLVQGNdpO69A+XnLWKf8J4F/JcpKqMts8+nqIiY=";
   };
 
   nativeBuildInputs = [

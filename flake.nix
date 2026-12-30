@@ -1,7 +1,7 @@
 {
   description = "zzq 维护的 Nix 包集";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/d33083e70a19";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/c0e0185d28c3";
 
   outputs =
     { nixpkgs, ... }:

@@ -8,13 +8,13 @@
 
 let
   hashes = {
-    amd64 = "sha256-xzIIDazNr8Aq6zDlkgu2d25F0F2wY534lDDctcKFCRg=";
-    amd64-v1 = "sha256-IhFH3AZgvyDsVso0SBiI8nTiQlgh0rUXDd+FgVMnpZY=";
+    amd64 = "sha256-6PY6k7wwc4+48Q7T/lUuW6zzMr/XuNAJG30TByc3O2I=";
+    amd64-v1 = "sha256-pKlErbA7Gpx14W89wH2+OD5nuLUSA3GU8aOudH42N40=";
   };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "mihomo";
-  version = "alpha-148bb6b";
+  version = "alpha-399800c";
 
   src = fetchurl {
     url = "https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha/mihomo-linux-${arch}-${finalAttrs.version}.gz";
