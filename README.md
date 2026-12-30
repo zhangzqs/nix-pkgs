@@ -51,3 +51,5 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 ```sh
 nix run github:zhangzqs/nix-pkgs#mihomo-bin
 ```
+
+KWin 6.8.4 的 XWayland 图片剪贴板修复（KDE Bug 530915）通过独立 NixOS 模块提供，需要时在模块 `imports` 中加入 `inputs.nix-pkgs.nixosModules.kwin`。

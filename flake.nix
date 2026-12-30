@@ -12,6 +12,7 @@
     in
     {
       overlays.default = overlay;
+      nixosModules.kwin = ./pkgs/kwin/nixos.nix;
 
       packages = forAllSystems (
         system:
