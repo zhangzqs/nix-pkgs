@@ -3,6 +3,7 @@ final: _prev: {
   baidunetdisk = final.callPackage ./baidunetdisk/package.nix { };
   claude-desktop = final.callPackage ./claude-desktop/package.nix { };
   deepseek-harness-desktop = final.callPackage ./deepseek-harness-desktop/package.nix { };
+  fcitx5 = final.callPackage ./fcitx5/package.nix { inherit (_prev) fcitx5; };
   herdr-app = final.callPackage ./herdr-app/package.nix { };
   hysteria-server = final.callPackage ./hysteria-server/package.nix { };
   kodo-browser = final.callPackage ./kodo-browser/package.nix { };
