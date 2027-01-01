@@ -53,3 +53,5 @@ nix run github:zhangzqs/nix-pkgs#mihomo-bin
 ```
 
 KWin 6.8.4 的 XWayland 图片剪贴板修复（KDE Bug 530915）通过独立 NixOS 模块提供，需要时在模块 `imports` 中加入 `inputs.nix-pkgs.nixosModules.kwin`。
+
+KRdp 6.8.4 的远程桌面光标修复（KDE Bug 529901）通过独立 NixOS 模块提供，需要时在模块 `imports` 中加入 `inputs.nix-pkgs.nixosModules.krdp`。

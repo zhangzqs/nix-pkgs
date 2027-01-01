@@ -1,0 +1,33 @@
+--- a/src/PortalSession.cpp
++++ b/src/PortalSession.cpp
+@@ -205,7 +205,7 @@
+         parameters = {{QStringLiteral("types"), 1u}, // MONITOR
+                       {QStringLiteral("multiple"), activeStream().has_value()}};
+     }
+-    parameters[QStringLiteral("cursor_mode")] = 4u; // Metadata
++    parameters[QStringLiteral("cursor_mode")] = 2u; // Embedded
+ 
+     const QString handleToken = createHandleToken();
+     parameters[QStringLiteral("handle_token")] = handleToken;
+--- a/src/PlasmaScreencastV1Session.cpp
++++ b/src/PlasmaScreencastV1Session.cpp
+@@ -72,16 +72,16 @@
+ void PlasmaScreencastV1Session::start()
+ {
+     if (auto vm = virtualMonitor()) {
+-        d->request.reset(d->m_screencasting.createVirtualMonitorStream(vm->name, vm->size, vm->dpr, Screencasting::Metadata));
++        d->request.reset(d->m_screencasting.createVirtualMonitorStream(vm->name, vm->size, vm->dpr, Screencasting::Embedded));
+     } else if (const auto streamIndex = activeStream()) {
+         if (*streamIndex >= qApp->screens().size()) {
+             qCWarning(KRDP) << "Invalid monitor index" << *streamIndex;
+             return;
+         }
+         auto screen = qApp->screens().at(*streamIndex);
+-        d->request.reset(d->m_screencasting.createOutputStream(screen, Screencasting::Metadata));
++        d->request.reset(d->m_screencasting.createOutputStream(screen, Screencasting::Embedded));
+     } else {
+-        d->request.reset(d->m_screencasting.createWorkspaceStream(Screencasting::Metadata));
++        d->request.reset(d->m_screencasting.createWorkspaceStream(Screencasting::Embedded));
+     }
+     connect(d->request.get(), &ScreencastingStream::failed, this, &PlasmaScreencastV1Session::error);
+     connect(d->request.get(), &ScreencastingStream::created, this, [this](uint nodeId) {

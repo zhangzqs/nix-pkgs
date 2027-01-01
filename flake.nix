@@ -13,6 +13,7 @@
     {
       overlays.default = overlay;
       nixosModules.kwin = ./pkgs/kwin/nixos.nix;
+      nixosModules.krdp = ./pkgs/krdp/nixos.nix;
 
       packages = forAllSystems (
         system:
