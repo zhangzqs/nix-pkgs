@@ -12,6 +12,7 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 | `claude-desktop` | Claude Desktop Linux 客户端（Deb 重打包） |
 | `crossdesk` | CrossDesk 跨平台远程桌面客户端（Deb 重打包） |
 | `deepseek-harness-desktop` | DeepSeek Harness 桌面端社区 Linux 构建 |
+| `doubao-cli` | [豆包 CLI](https://www.npmjs.com/package/@bytedance/doubao-cli) 命令行客户端（官方 Linux 原生运行时） |
 | `herdr-app` | [herdr](https://herdr.dev) 桌面应用 |
 | `hysteria-server` | Hysteria 服务端（应用 `source-ip` 补丁） |
 | `kodo-browser` | 七牛 Kodo Browser 图形客户端 |

@@ -5,6 +5,7 @@ final: _prev: {
   claude-desktop = final.callPackage ./claude-desktop/package.nix { };
   crossdesk = final.callPackage ./crossdesk/package.nix { };
   deepseek-harness-desktop = final.callPackage ./deepseek-harness-desktop/package.nix { };
+  doubao-cli = final.callPackage ./doubao-cli/package.nix { };
   herdr-app = final.callPackage ./herdr-app/package.nix { };
   hysteria-server = final.callPackage ./hysteria-server/package.nix { };
   kodo-browser = final.callPackage ./kodo-browser/package.nix { };
