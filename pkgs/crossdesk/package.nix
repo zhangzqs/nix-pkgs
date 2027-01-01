@@ -24,32 +24,20 @@
   libxfixes,
   libxft,
   libxi,
+  libxinerama,
   libxkbcommon,
   libxrandr,
   libxrender,
   libxscrnsaver,
   libxtst,
+  libxv,
   pipewire,
   systemdLibs,
   wayland,
   zlib,
 }:
-stdenv.mkDerivation (finalAttrs: {
-  pname = "crossdesk";
-  version = "1.7.14-1-20261228";
-
-  src = fetchurl {
-    url = "https://github.com/kunkundi/crossdesk/releases/download/v${finalAttrs.version}/crossdesk-linux-amd64-v${finalAttrs.version}.deb";
-    hash = "sha256-iqHvQHgmfk3+naTkpHVMz1Rz/9/SdhArUSEgR2cZjFk=";
-  };
-
-  nativeBuildInputs = [
-    dpkg
-    autoPatchelfHook
-    makeWrapper
-  ];
-
-  buildInputs = [
+let
+  dependencies = [
     alsa-lib
     at-spi2-core
     dbus
@@ -69,17 +57,36 @@ stdenv.mkDerivation (finalAttrs: {
     libxfixes
     libxft
     libxi
+    libxinerama
     libxkbcommon
     libxrandr
     libxrender
     libxscrnsaver
     libxtst
+    libxv
     pipewire
     stdenv.cc.cc.lib
     systemdLibs
     wayland
     zlib
   ];
+in
+stdenv.mkDerivation (finalAttrs: {
+  pname = "crossdesk";
+  version = "1.7.14-1-20261228";
+
+  src = fetchurl {
+    url = "https://github.com/kunkundi/crossdesk/releases/download/v${finalAttrs.version}/crossdesk-linux-amd64-v${finalAttrs.version}.deb";
+    hash = "sha256-iqHvQHgmfk3+naTkpHVMz1Rz/9/SdhArUSEgR2cZjFk=";
+  };
+
+  nativeBuildInputs = [
+    dpkg
+    autoPatchelfHook
+    makeWrapper
+  ];
+
+  buildInputs = dependencies;
 
   # 主程序通过 dlopen 加载以下可选库。
   runtimeDependencies = map lib.getLib [
@@ -91,8 +98,9 @@ stdenv.mkDerivation (finalAttrs: {
     pipewire
   ];
 
-  # libslint_cpp.so 位于主程序同目录，直接执行二进制时也需要找到它。
-  appendRunpaths = [ "$ORIGIN" ];
+  # winit 位于 libslint_cpp.so 内，会通过 dlopen 加载 X11/EGL 等库；
+  # RUNPATH 不具备传递性，必须把依赖路径同时写入该共享库。
+  appendRunpaths = [ "$ORIGIN" ] ++ map (pkg: "${pkg}/lib") dependencies;
   autoPatchelfIgnoreMissingDeps = [ "libslint_cpp.so" ];
 
   unpackPhase = ''
