@@ -10,6 +10,7 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 | `baidunetdisk` | 百度网盘 Linux 客户端（Deb 重打包） |
 | `chatgpt` | ChatGPT 桌面端（启用 Wayland 原生输入法） |
 | `claude-desktop` | Claude Desktop Linux 客户端（Deb 重打包） |
+| `crossdesk` | CrossDesk 跨平台远程桌面客户端（Deb 重打包） |
 | `deepseek-harness-desktop` | DeepSeek Harness 桌面端社区 Linux 构建 |
 | `herdr-app` | [herdr](https://herdr.dev) 桌面应用 |
 | `hysteria-server` | Hysteria 服务端（应用 `source-ip` 补丁） |
@@ -31,6 +32,8 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 | `workbuddy` | 腾讯 WorkBuddy Linux 客户端（Deb 重打包） |
 
 各包遵循其上游许可证；标注为非自由软件（`unfree`）的包需开启 `nixpkgs.config.allowUnfree`。
+
+`crossdesk` 从官方 Linux DEB 重打包，不包含上游的 X11 登录界面集成和自更新器；升级由 Nix 管理。
 
 ## 使用
 

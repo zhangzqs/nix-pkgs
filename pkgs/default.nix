@@ -3,6 +3,7 @@ final: _prev: {
   baidunetdisk = final.callPackage ./baidunetdisk/package.nix { };
   chatgpt = final.callPackage ./chatgpt/package.nix { inherit (_prev) chatgpt; };
   claude-desktop = final.callPackage ./claude-desktop/package.nix { };
+  crossdesk = final.callPackage ./crossdesk/package.nix { };
   deepseek-harness-desktop = final.callPackage ./deepseek-harness-desktop/package.nix { };
   herdr-app = final.callPackage ./herdr-app/package.nix { };
   hysteria-server = final.callPackage ./hysteria-server/package.nix { };
