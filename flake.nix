@@ -12,6 +12,7 @@
     in
     {
       overlays.default = overlay;
+      homeManagerModules.crossdesk = ./pkgs/crossdesk/home.nix;
       nixosModules.kwin = ./pkgs/kwin/nixos.nix;
       nixosModules.krdp = ./pkgs/krdp/nixos.nix;
 

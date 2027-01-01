@@ -36,6 +36,8 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 
 `crossdesk` 从官方 Linux DEB 重打包，不包含上游的 X11 登录界面集成和自更新器；升级由 Nix 管理。
 
+CrossDesk 的登录后常驻和 KDE Wayland 无人值守授权通过 Home Manager 模块提供，需要时在 Home Manager 的 `imports` 中加入 `inputs.nix-pkgs.homeManagerModules.crossdesk`。该模块会永久放行 CrossDesk 的 Portal 远程控制和输入请求，适合在可信设备上使用。
+
 ## 使用
 
 ```nix
