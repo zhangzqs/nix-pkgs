@@ -38,6 +38,8 @@ zzq 维护的 Nix 包集，以 flake overlay 形式提供外部应用的 Linux �
 
 CrossDesk 的登录后常驻和 KDE Wayland 无人值守授权通过 Home Manager 模块提供，需要时在 Home Manager 的 `imports` 中加入 `inputs.nix-pkgs.homeManagerModules.crossdesk`。该模块会永久放行 CrossDesk 的 Portal 远程控制和输入请求，适合在可信设备上使用。
 
+`doubao-cli` 在缺少 `/bin/bash` 的系统上会用用户命名空间挂载一个仅含 `bash` 和 `sh` 的 `/bin` 来启动运行时，不修改系统目录；需要内核允许非特权用户命名空间。
+
 ## 使用
 
 ```nix

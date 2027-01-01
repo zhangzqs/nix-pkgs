@@ -10,6 +10,8 @@
   nspr,
   nss,
   curl,
+  bashInteractive,
+  util-linux,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -45,6 +47,17 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p "$out/libexec/doubao-cli" "$out/bin"
     cp -a . "$out/libexec/doubao-cli/"
 
+    mkdir -p "$out/libexec/doubao-cli-compat/bin"
+    ln -s "${bashInteractive}/bin/bash" "$out/libexec/doubao-cli-compat/bin/bash"
+    ln -s "${bashInteractive}/bin/sh" "$out/libexec/doubao-cli-compat/bin/sh"
+
+    cat > "$out/libexec/doubao-cli-compat/exec.sh" <<EOF
+    #!${stdenv.shell}
+    ${lib.getExe' util-linux "mount"} --bind "$out/libexec/doubao-cli-compat/bin" /bin || exit 1
+    exec "$out/libexec/doubao-cli/doubao" "\$@"
+    EOF
+    chmod +x "$out/libexec/doubao-cli-compat/exec.sh"
+
     cat > "$out/bin/doubao" <<EOF
     #!${stdenv.shell}
     if [ "\$1" = "diagnostic" ]; then
@@ -55,7 +68,10 @@ stdenv.mkDerivation (finalAttrs: {
       echo "doubao-cli is managed by Nix; update the package in nixos-config instead." >&2
       exit 1
     fi
-    exec "$out/libexec/doubao-cli/doubao" "\$@"
+    if [ -x /bin/bash ]; then
+      exec "$out/libexec/doubao-cli/doubao" "\$@"
+    fi
+    exec "${lib.getExe' util-linux "unshare"}" --user --map-root-user --mount --propagation private "$out/libexec/doubao-cli-compat/exec.sh" "\$@"
     EOF
     chmod +x "$out/bin/doubao"
 
